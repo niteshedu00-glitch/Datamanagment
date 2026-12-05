@@ -1,0 +1,42 @@
+{% load static ui %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Entries{% endblock %} · Entries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app">
+  <aside>
+    <div class="user">
+      <div class="av" aria-hidden="true">{{ user|initials }}</div>
+      <div>
+        <b>{{ user.get_full_name|default:user.get_username }}</b>
+        {% if user.email %}<span>{{ user.email }}</span>{% endif %}
+        <em class="role">{{ user|role }}</em>
+      </div>
+    </div>
+    <nav aria-label="Main">
+      <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="on" aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{% url 'dashboard' %}#add">Add entry</a>
+      <a href="{% url 'dashboard' %}#latest">Latest entries</a>
+      <a href="{% url 'entry_list' %}" {% if 'entry' in request.resolver_match.url_name %}class="on" aria-current="page"{% endif %}>All entries</a>
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin panel</a>{% endif %}
+    </nav>
+    <form method="post" action="{% url 'logout' %}" class="logout">{% csrf_token %}<button type="submit" class="ghost">Log out</button></form>
+  </aside>
+  <main id="top">
+    {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<main class="auth">{% block auth %}{% endblock %}</main>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

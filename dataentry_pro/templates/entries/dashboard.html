@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Total entries</h1>
+<div class="hero">
+  <div class="total">{{ total }}</div>
+  <div class="stats">
+    <div class="stat"><b>{{ today_count }}</b><span>Dated today</span></div>
+    <div class="stat"><b>{{ total_weight|floatformat:"-2g" }}</b><span>Total weight (kg)</span></div>
+    <div class="stat"><b>{{ total_amount|floatformat:"-2g" }}</b><span>Total amount</span></div>
+  </div>
+</div>
+
+<div class="grid">
+  <section>
+    <h2>Entries per day, last 14 days</h2>
+    <div class="bars">
+      {% for d in days %}
+      <div class="bar" title="{{ d.count }} on {{ d.date|date:'d M Y' }}"><em>{{ d.count }}</em><i style="height:{{ d.pct|stringformat:'.1f' }}%"></i><small>{{ d.date|date:"d" }}</small></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section>
+    <h2>By location</h2>
+    {% for l in locations %}
+    <div class="cat"><div><span>{{ l.location }}</span><b>{{ l.n }}</b></div><div class="track"><i style="width:{{ l.pct|stringformat:'.1f' }}%"></i></div></div>
+    {% empty %}<p class="empty">No locations yet.</p>{% endfor %}
+  </section>
+
+  <section class="full" id="add">
+    <h2>Add an entry</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="msg error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="fields">
+        <div class="fld"><label for="sr">Sr no</label><input id="sr" value="Assigned on save" readonly></div>
+        {% for field in form %}
+        <div class="fld"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% for e in field.errors %}<small class="err">{{ e }}</small>{% endfor %}</div>
+        {% endfor %}
+        <div class="fld"><label for="ts">Entered on (automatic)</label><input id="ts" readonly></div>
+      </div>
+      <div class="acts"><button type="submit">Add entry</button></div>
+    </form>
+  </section>
+
+  <section class="full" id="latest">
+    <div class="sec-head">
+      <h2>Latest entries</h2>
+      <span><a href="{% url 'entry_list' %}">View all</a> <a class="btn-link" href="{% url 'entry_export' %}">Download all as Excel</a></span>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th class="n">Sr no</th><th>Date</th><th>Consignment no</th><th>Customer name</th><th>Location</th><th class="n">Weight (kg)</th><th class="n">Amount</th><th>Entered on</th></tr></thead>
+      <tbody>
+      {% for e in latest %}
+        <tr><td class="n">{{ e.sr_no }}</td><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.consignment_no }}</td><td>{{ e.customer_name }}</td><td>{{ e.location }}</td>
+        <td class="n">{{ e.weight|floatformat:"-2g" }}</td><td class="n">{{ e.amount|floatformat:"-2g" }}</td><td>{{ e.created_at|date:"d M Y, h:i:s A" }}</td></tr>
+      {% empty %}<tr><td class="empty" colspan="8">No entries yet. Add your first one above.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var ts = document.getElementById("ts");
+    function tick() { ts.value = new Date().toLocaleString([], {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
+    tick(); setInterval(tick, 1000);
+    {% if form.errors %}document.getElementById("add").scrollIntoView();{% endif %}
+  })();
+</script>
+{% endblock %}

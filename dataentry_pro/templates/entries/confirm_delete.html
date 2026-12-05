@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete entry{% endblock %}
+{% block content %}
+<h1 class="plain">Delete entry {{ object.sr_no }}?</h1>
+<section class="narrow">
+  <form method="post">
+    {% csrf_token %}
+    <p>{{ object.consignment_no }} for {{ object.customer_name }} will be removed. This can’t be undone.</p>
+    <div class="acts"><button type="submit" class="danger-btn">Delete entry</button><a href="{% url 'entry_list' %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

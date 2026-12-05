@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}All entries{% endblock %}
+{% block content %}
+<div class="sec-head page-head">
+  <h1 class="plain">All entries</h1>
+  <a class="btn-link" href="{% url 'entry_export' %}?{{ querystring }}">Download as Excel</a>
+</div>
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="Search consignment, customer, location or Sr no" value="{{ filters.q }}" aria-label="Search">
+  <label class="inline">From <input type="date" name="from" value="{{ filters.from }}"></label>
+  <label class="inline">To <input type="date" name="to" value="{{ filters.to }}"></label>
+  <button type="submit">Filter</button>
+  <a href="{% url 'entry_list' %}">Clear</a>
+</form>
+<section>
+{% if object_list %}
+  <div class="tw"><table>
+    <thead><tr><th class="n">Sr no</th><th>Date</th><th>Consignment no</th><th>Customer name</th><th>Location</th><th class="n">Weight (kg)</th><th class="n">Amount</th><th>Entered on</th><th></th></tr></thead>
+    <tbody>{% for e in object_list %}
+      <tr><td class="n">{{ e.sr_no }}</td><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.consignment_no }}</td><td>{{ e.customer_name }}</td><td>{{ e.location }}</td>
+      <td class="n">{{ e.weight|floatformat:"-2g" }}</td><td class="n">{{ e.amount|floatformat:"-2g" }}</td><td>{{ e.created_at|date:"d M Y, h:i A" }}</td>
+      <td class="n"><a href="{% url 'entry_update' e.pk %}">Edit</a>{% if user.is_staff %} <a class="danger" href="{% url 'entry_delete' e.pk %}">Delete</a>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if is_paginated %}
+  <nav class="pager" aria-label="Pages">
+    {% if page_obj.has_previous %}<a href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+  </nav>{% endif %}
+{% else %}<p class="empty">No entries match. Clear the filters or <a href="{% url 'dashboard' %}#add">add an entry</a>.</p>{% endif %}
+</section>
+{% endblock %}
